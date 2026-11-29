@@ -54,8 +54,8 @@ function Login() {
           <span className="iconbox">
             <LockKeyhole />
           </span>
-          <h2>School sign-in</h2>
-          <p>Use the email address your school invited.</p>
+          <h2>VOX sign-in</h2>
+          <p>Use your invited email address. Personal email addresses are welcome.</p>
           <Form
             label="Send sign-in link"
             success="If your account is eligible, a sign-in link will arrive in your inbox."
@@ -73,18 +73,18 @@ function Login() {
               });
               if (error)
                 throw Error(
-                  "Unable to send a link. Check your school email or contact your administrator.",
+                  "Unable to send a link. If this is your first time, open your invitation email to activate your account.",
                 );
             }}
           >
-            <Field label="School email">
+            <Field label="Email address">
               <div className="inputIcon">
                 <Mail />
                 <input
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="you@school.edu"
+                  placeholder="you@example.com"
                   required
                 />
               </div>
