@@ -1,3 +1,4 @@
+import {Appearance} from "../Appearance";
 import { tr } from "../locale";
 import React, { useEffect, useState } from "react";
 import { client, rpc } from "../api";
@@ -24,7 +25,7 @@ export function Membership({ children }) {
   if (state?.active) return children(state.owner);
   return (
     <main className="gate">
-      <Brand />
+      <header><Brand /><Appearance /></header>
       <section>
         <h2>{tr("Request VOX access")}</h2>
         {error ? (

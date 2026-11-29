@@ -71,7 +71,7 @@ export function Form({
       </button>
       {msg && (
         <p role="status" className={error ? "error" : "success"}>
-          {msg}
+          {tr(msg)}
         </p>
       )}
     </form>

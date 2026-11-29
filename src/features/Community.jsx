@@ -80,7 +80,7 @@ export function Suggestions({ model, refresh }) {
             <article key={i} className="entry">
               <p>{s.body}</p>
               <small>
-                {s.name} · {date(s.created)}
+                {s.name==="Anonymous" ? tr(s.name) : s.name} · {date(s.created)}
               </small>
             </article>
           ))
@@ -295,7 +295,7 @@ export function Statistics({ model }) {
               <XAxis dataKey="month" stroke="#aaa" />
               <YAxis allowDecimals={false} stroke="#aaa" />
               <Tooltip />
-              <Bar dataKey="count" fill="#ef665b" />
+              <Bar dataKey="count" fill="var(--red)" />
             </BarChart>
           </ResponsiveContainer>
           {model.stats.map((s) => (
@@ -370,7 +370,7 @@ export function Access({ model, refresh }) {
         <h2>{tr("Access and publication history")}</h2>
         {model.audit.map((a, i) => (
           <p key={i}>
-            {date(a.created)} · {a.actor} · {a.action}
+            {date(a.created)} · {a.actor==="Report owner" ? tr(a.actor) : a.actor} · {tr(a.action)}
           </p>
         ))}
         {!model.audit.length && <Empty>{tr("No changes recorded.")}</Empty>}

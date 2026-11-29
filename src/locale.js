@@ -1,4 +1,8 @@
 const uz = {
+"School authentication is not configured. Contact your school administrator.":"Tizimga kirish sozlanmagan. Administratorga murojaat qiling.",
+"Unable to send a link. Check your email address and try again in a moment.":"Havolani yuborib bo‘lmadi. Elektron pochta manzilini tekshirib, yana urinib ko‘ring.",
+"membership decision":"Hisobga ruxsat bo‘yicha qaror","recipient selected":"Mas’ul tanlandi","moderate":"Taklif ko‘rib chiqildi","poll":"So‘rovnoma saqlandi","announcement":"E’lon saqlandi","route":"Boshqa mas’ul taklif qilindi","close":"Ovoz berish yopildi","Report owner":"Murojaat muallifi",
+
   "Teacher-related concern": "O‘qituvchi bilan bog‘liq masala",
   "Student-related concern": "O‘quvchi bilan bog‘liq masala",
   "Bullying or harassment concern": "Tazyiq yoki bezorilik",
