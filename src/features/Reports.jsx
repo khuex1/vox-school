@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { rpc, categories, date } from "../api";
-import { Field, Form, Identity, Notice, Empty } from "../ui";
+import { Field, Form, Notice, Empty } from "../ui";
 export function ReportList({ rows, admin = false }) {
   const [status, S] = useState(""),
     [cat, C] = useState("");
@@ -70,7 +70,7 @@ export function NewReport({ model, refresh }) {
         label="Submit report"
         onSave={async (d) => {
           const ref = await rpc("submit_report", {
-            data: { ...d, request: key },
+            data: { ...d, request: key, anonymous: true },
           });
           await refresh();
           location.hash = "case/" + ref;
@@ -101,7 +101,7 @@ export function NewReport({ model, refresh }) {
           Leave out passwords, private contact details, and unrelated personal
           information.
         </p>
-        <Identity />
+        <p className="hint">Reports are anonymous to reviewers. VOX keeps a private link to your account so you can track your report. Details you write could still identify you.</p>
         <Field label="Who should receive this report?">
           <select name="recipient" required defaultValue="">
             <option value="" disabled>
