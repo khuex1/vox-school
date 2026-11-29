@@ -48,7 +48,7 @@ test("VOX pilot permissions and workflows", async (t) => {
     request: randomUUID(),
     category: "School facilities",
     description: "Synthetic fixture",
-    anonymous: true,
+    anonymous: false,
     recipient: reviewer,
   };
   let ref, poll, opts;
