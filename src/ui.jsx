@@ -1,3 +1,4 @@
+import { tr } from "./locale";
 import React, { useState } from "react";
 import { AudioLines, LockKeyhole, ShieldCheck } from "lucide-react";
 export function Brand() {
@@ -5,8 +6,8 @@ export function Brand() {
     <div className="brand">
       <span>
         <AudioLines size={25} />
-      </span>
-      VOX
+      </span>{" "}
+      {tr("VOX")}{" "}
     </div>
   );
 }
@@ -15,8 +16,10 @@ export function Notice() {
     <aside className="notice">
       <ShieldCheck size={19} />
       <span>
-        For immediate safety concerns, tell a trusted school adult directly. VOX
-        is not an emergency service.
+        {" "}
+        {tr(
+          "For immediate safety concerns, tell a trusted school adult directly. VOX is not an emergency service.",
+        )}{" "}
       </span>
     </aside>
   );
@@ -35,8 +38,8 @@ export function Empty({ children }) {
 export function Form({
   onSave,
   children,
-  label = "Save",
-  success = "Saved.",
+  label = tr("Save"),
+  success = tr("Saved."),
   reset = false,
 }) {
   const [busy, setBusy] = useState(false),
@@ -64,7 +67,7 @@ export function Form({
     <form onSubmit={submit}>
       {children}
       <button className="primary" disabled={busy}>
-        {busy ? "Saving…" : label}
+        {busy ? tr("Saving…") : label}
       </button>
       {msg && (
         <p role="status" className={error ? "error" : "success"}>
@@ -101,16 +104,19 @@ export function Signal() {
 export function Identity() {
   return (
     <>
-      <Field label="Attribution">
+      <Field label={tr("Attribution")}>
         <select name="anonymous" defaultValue="true">
-          <option value="true">Anonymous</option>
-          <option value="false">Identified · share my school name</option>
+          <option value="true">{tr("Anonymous")}</option>
+          <option value="false">
+            {tr("Identified · share my school name")}
+          </option>
         </select>
       </Field>
       <p className="hint">
-        <LockKeyhole size={15} /> VOX links submissions to your account.
-        Anonymous submissions hide your name from reviewers and may limit
-        follow-up. Details you write could identify you.
+        <LockKeyhole size={15} />{" "}
+        {tr(
+          "VOX links submissions to your account. Anonymous submissions hide your name from reviewers and may limit follow-up. Details you write could identify you.",
+        )}{" "}
       </p>
     </>
   );

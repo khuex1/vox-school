@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import React, { useEffect, useState } from "react";
 import { rpc, categories, date } from "../api";
 import { Field, Form, Notice, Empty } from "../ui";
@@ -11,19 +12,23 @@ export function ReportList({ rows, admin = false }) {
     <>
       {admin && (
         <div className="filters">
-          <Field label="Status">
+          <Field label={tr("Status")}>
             <select value={status} onChange={(e) => S(e.target.value)}>
-              <option value="">All statuses</option>
+              <option value="">{tr("All statuses")}</option>
               {["Submitted", "Under Review", "Resolved", "Closed"].map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {tr(s)}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="Category">
+          <Field label={tr("Category")}>
             <select value={cat} onChange={(e) => C(e.target.value)}>
-              <option value="">All categories</option>
+              <option value="">{tr("All categories")}</option>
               {categories.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {tr(s)}
+                </option>
               ))}
             </select>
           </Field>
@@ -33,19 +38,19 @@ export function ReportList({ rows, admin = false }) {
         filtered.map((r) => (
           <a className="row" key={r.ref} href={"#case/" + r.ref}>
             <span>
-              <b>{r.category}</b>
+              <b>{tr(r.category)}</b>
               <small>
                 {date(r.created)} · {r.ref.slice(0, 11)}
               </small>
             </span>
-            <em>{r.status}</em>
+            <em>{tr(r.status)}</em>
           </a>
         ))
       ) : (
         <Empty>
           {admin
-            ? "No assigned reports match these filters."
-            : "Your submitted reports will appear here."}
+            ? tr("No assigned reports match these filters.")
+            : tr("Your submitted reports will appear here.")}
         </Empty>
       )}
     </>
@@ -56,10 +61,12 @@ export function NewReport({ model, refresh }) {
   if (model.recipients.length < 2)
     return (
       <section>
-        <h2>Report intake is paused</h2>
+        <h2>{tr("Report intake is paused")}</h2>
         <p>
-          The school needs two available reviewers before accepting reports.
-          Contact a trusted school adult directly.
+          {" "}
+          {tr(
+            "The school needs two available reviewers before accepting reports. Contact a trusted school adult directly.",
+          )}{" "}
         </p>
       </section>
     );
@@ -67,7 +74,7 @@ export function NewReport({ model, refresh }) {
     <section>
       <Notice />
       <Form
-        label="Submit report"
+        label={tr("Submit report")}
         onSave={async (d) => {
           const ref = await rpc("submit_report", {
             data: { ...d, request: key, anonymous: true },
@@ -76,36 +83,48 @@ export function NewReport({ model, refresh }) {
           location.hash = "case/" + ref;
         }}
       >
-        <Field label="Category">
+        <Field label={tr("Category")}>
           <select name="category" required defaultValue="">
             <option value="" disabled>
-              Select a category
+              {" "}
+              {tr("Select a category")}{" "}
             </option>
             {categories.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {tr(c)}
+              </option>
             ))}
           </select>
         </Field>
-        <Field label="Person involved (optional)">
+        <Field label={tr("Person involved (optional)")}>
           <input name="involved" maxLength="160" />
         </Field>
-        <Field label="What happened?">
+        <Field label={tr("What happened?")}>
           <textarea
             required
             name="description"
             maxLength="4000"
-            placeholder="Share what the reviewer needs to understand your concern."
+            placeholder={tr(
+              "Share what the reviewer needs to understand your concern.",
+            )}
           />
         </Field>
         <p className="hint">
-          Leave out passwords, private contact details, and unrelated personal
-          information.
+          {" "}
+          {tr(
+            "Leave out passwords, private contact details, and unrelated personal information.",
+          )}{" "}
         </p>
-        <p className="hint">Reports are anonymous to reviewers. VOX keeps a private link to your account so you can track your report. Details you write could still identify you.</p>
-        <Field label="Who should receive this report?">
+        <p className="hint">
+          {tr(
+            "Reports are anonymous to reviewers. VOX keeps a private link to your account so you can track your report. Details you write could still identify you.",
+          )}
+        </p>
+        <Field label={tr("Who should receive this report?")}>
           <select name="recipient" required defaultValue="">
             <option value="" disabled>
-              Choose a trusted reviewer
+              {" "}
+              {tr("Choose a trusted reviewer")}{" "}
             </option>
             {model.recipients.map((p) => (
               <option key={p.id} value={p.id}>
@@ -115,7 +134,8 @@ export function NewReport({ model, refresh }) {
           </select>
         </Field>
         <p className="hint">
-          Choose another reviewer if someone listed is involved.
+          {" "}
+          {tr("Choose another reviewer if someone listed is involved.")}{" "}
         </p>
       </Form>
     </section>
@@ -142,7 +162,7 @@ export function Case({ reference, model, refresh }) {
     await refresh();
   };
   if (err) return <p role="alert">{err}</p>;
-  if (!r) return <p role="status">Loading case…</p>;
+  if (!r) return <p role="status">{tr("Loading case…")}</p>;
   let next = {
     Submitted: ["Under Review", "Closed"],
     "Under Review": ["Resolved", "Closed"],
@@ -152,26 +172,32 @@ export function Case({ reference, model, refresh }) {
   return (
     <>
       <section>
-        <em>{r.status}</em>
-        <h2>{r.category}</h2>
+        <em>{tr(r.status)}</em>
+        <h2>{tr(r.category)}</h2>
         <p className="ref">{r.reference}</p>
         <small>
-          Submitted {date(r.created)} · {r.anonymous ? "Anonymous" : r.reporter}
+          {" "}
+          {tr("Submitted")} {date(r.created)} ·{" "}
+          {r.anonymous ? tr("Anonymous") : r.reporter}
         </small>
-        {r.involved && <p>Person involved: {r.involved}</p>}
+        {r.involved && (
+          <p>
+            {tr("Person involved:")} {r.involved}
+          </p>
+        )}
         <p className="preserve">{r.description}</p>
       </section>
       <section>
-        <h2>Case timeline</h2>
+        <h2>{tr("Case timeline")}</h2>
         {r.updates.map((u, i) => (
           <div className="entry" key={i}>
             <small>{date(u.created)}</small>
             <b>
               {u.kind === "internal"
-                ? "Private staff note"
+                ? tr("Private staff note")
                 : u.kind === "shared"
-                  ? "Update for student"
-                  : u.status}
+                  ? tr("Update for student")
+                  : tr(u.status)}
             </b>
             <p className="preserve">{u.body}</p>
           </div>
@@ -180,16 +206,18 @@ export function Case({ reference, model, refresh }) {
       {model.reviewer ? (
         <>
           <section>
-            <h2>Change status</h2>
+            <h2>{tr("Change status")}</h2>
             <Form onSave={(d) => update("status", d)}>
-              <Field label="New status">
+              <Field label={tr("New status")}>
                 <select name="status">
                   {next.map((s) => (
-                    <option key={s}>{s}</option>
+                    <option key={s} value={s}>
+                      {tr(s)}
+                    </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Internal reason (required to reopen)">
+              <Field label={tr("Internal reason (required to reopen)")}>
                 <textarea
                   name="body"
                   required={["Resolved", "Closed"].includes(r.status)}
@@ -202,18 +230,18 @@ export function Case({ reference, model, refresh }) {
             <section key={action}>
               <h2>
                 {action === "internal"
-                  ? "Private staff note"
-                  : "Update for student"}
+                  ? tr("Private staff note")
+                  : tr("Update for student")}
               </h2>
               <Form
                 label={
                   action === "internal"
-                    ? "Save private note"
-                    : "Share with student"
+                    ? tr("Save private note")
+                    : tr("Share with student")
                 }
                 onSave={(d) => update(action, d)}
               >
-                <Field label="Message">
+                <Field label={tr("Message")}>
                   <textarea name="body" required maxLength="4000" />
                 </Field>
               </Form>
@@ -222,22 +250,23 @@ export function Case({ reference, model, refresh }) {
         </>
       ) : (
         <section>
-          <h2>Receiving reviewer</h2>
+          <h2>{tr("Receiving reviewer")}</h2>
           {r.proposed && (
             <p>
-              Staff propose transferring this case to{" "}
-              {model.recipients.find((p) => p.id === r.proposed)?.name}. Select
-              that reviewer below to approve.
+              {" "}
+              {tr("Staff propose transferring this case to")}{" "}
+              {model.recipients.find((p) => p.id === r.proposed)?.name}
+              {tr(". Select that reviewer below to approve.")}{" "}
             </p>
           )}
           <Form
-            label="Confirm reviewer"
+            label={tr("Confirm reviewer")}
             onSave={async (d) => {
               await rpc("transfer_case", { data: { ...d, ref: reference } });
               V((v) => v + 1);
             }}
           >
-            <Field label="Choose who may review this case">
+            <Field label={tr("Choose who may review this case")}>
               <select name="recipient" defaultValue={r.recipient}>
                 {model.recipients.map((p) => (
                   <option key={p.id} value={p.id}>

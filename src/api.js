@@ -1,3 +1,4 @@
+import { lang, tr } from "./locale";
 import { createClient } from "@supabase/supabase-js";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -11,7 +12,7 @@ export async function rpc(name, args = {}) {
     throw new Error(
       error.code === "23505"
         ? "This action has already been recorded."
-        : error.message,
+        : tr(error.message),
     );
   return data;
 }
@@ -24,6 +25,6 @@ export const categories = [
   "Other",
 ];
 export const date = (value) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-    new Date(value),
-  );
+  new Intl.DateTimeFormat(lang === "uz" ? "uz-UZ" : "en-GB", {
+    dateStyle: "medium",
+  }).format(new Date(value));

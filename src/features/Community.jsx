@@ -1,3 +1,4 @@
+import { tr } from "../locale";
 import React from "react";
 import {
   BarChart,
@@ -22,16 +23,17 @@ export function Polls({ model, refresh, compact = false }) {
       {(compact ? rows.slice(0, 2) : rows).map((p) => (
         <article className="entry" key={p.id}>
           <small>
-            {p.state.toUpperCase()} · Ends {date(p.closes)}
+            {tr(p.state)} {tr("· Ends")} {date(p.closes)}
           </small>
           <h3>{p.question}</h3>
           {compact ? (
             <a className="textlink" href="#polls">
-              View poll
+              {" "}
+              {tr("View poll")}{" "}
             </a>
           ) : p.state === "open" && !p.voted && model.kind === "student" ? (
             <Form
-              label="Cast vote"
+              label={tr("Cast vote")}
               onSave={(d) => run("vote", { ...d, id: p.id }, refresh)}
             >
               {p.options.map((o) => (
@@ -45,20 +47,25 @@ export function Polls({ model, refresh, compact = false }) {
             <ul>
               {p.options.map((o) => (
                 <li key={o.id}>
-                  {o.label} · {o.count} votes
+                  {o.label} · {o.count} {tr("votes")}{" "}
                 </li>
               ))}
             </ul>
           ) : (
             <p className="hint">
-              {p.voted ? "Vote recorded. " : ""}Results appear after five votes,
-              once you vote or the poll closes.
+              {p.voted ? tr("Vote recorded. ") : ""}
+              {tr(
+                "Results appear after five votes, once you vote or the poll closes.",
+              )}{" "}
             </p>
           )}
         </article>
       ))}
       {!rows.length && (
-        <Empty>No {compact ? "active " : ""}polls right now.</Empty>
+        <Empty>
+          {tr("No")} {compact ? tr("active ") : ""}
+          {tr("polls right now.")}
+        </Empty>
       )}
     </>
   );
@@ -67,7 +74,7 @@ export function Suggestions({ model, refresh }) {
   return (
     <>
       <section>
-        <h2>Approved ideas</h2>
+        <h2>{tr("Approved ideas")}</h2>
         {model.ideas.length ? (
           model.ideas.map((s, i) => (
             <article key={i} className="entry">
@@ -78,19 +85,19 @@ export function Suggestions({ model, refresh }) {
             </article>
           ))
         ) : (
-          <Empty>Approved school ideas will appear here.</Empty>
+          <Empty>{tr("Approved school ideas will appear here.")}</Empty>
         )}
       </section>
       {model.kind === "student" && (
         <section>
-          <h2>Suggest an improvement</h2>
+          <h2>{tr("Suggest an improvement")}</h2>
           <Form
             reset
-            label="Submit idea"
-            success="Idea sent for review."
+            label={tr("Submit idea")}
+            success={tr("Idea sent for review.")}
             onSave={(d) => run("suggest", d, refresh)}
           >
-            <Field label="Your idea">
+            <Field label={tr("Your idea")}>
               <textarea name="body" required maxLength="4000" />
             </Field>
             <Identity />
@@ -111,7 +118,7 @@ export function News({ items }) {
       </article>
     ))
   ) : (
-    <Empty>Published school announcements will appear here.</Empty>
+    <Empty>{tr("Published school announcements will appear here.")}</Empty>
   );
 }
 function PollEditor({ p, refresh }) {
@@ -125,7 +132,7 @@ function PollEditor({ p, refresh }) {
     : "";
   return (
     <Form
-      label="Save poll"
+      label={tr("Save poll")}
       reset={!p}
       onSave={(d) =>
         run(
@@ -143,7 +150,7 @@ function PollEditor({ p, refresh }) {
         )
       }
     >
-      <Field label="Question">
+      <Field label={tr("Question")}>
         <input
           name="question"
           required
@@ -151,14 +158,14 @@ function PollEditor({ p, refresh }) {
           maxLength="160"
         />
       </Field>
-      <Field label="Options (one per line, 2–10)">
+      <Field label={tr("Options (one per line, 2–10)")}>
         <textarea
           required
           name="options"
           defaultValue={p?.options.map((o) => o.label).join("\n")}
         />
       </Field>
-      <Field label="Closes at (local time)">
+      <Field label={tr("Closes at (local time)")}>
         <input
           required
           type="datetime-local"
@@ -166,10 +173,10 @@ function PollEditor({ p, refresh }) {
           defaultValue={initial}
         />
       </Field>
-      <Field label="Publication">
+      <Field label={tr("Publication")}>
         <select name="state">
-          <option value="draft">Save as draft</option>
-          <option value="open">Open voting</option>
+          <option value="draft">{tr("Save as draft")}</option>
+          <option value="open">{tr("Open voting")}</option>
         </select>
       </Field>
     </Form>
@@ -178,14 +185,14 @@ function PollEditor({ p, refresh }) {
 function Announcement({ a, refresh }) {
   return (
     <Form
-      label="Save announcement"
+      label={tr("Save announcement")}
       reset={!a}
       onSave={(d) => run("announcement", { ...d, id: a?.id }, refresh)}
     >
-      <Field label="Title">
+      <Field label={tr("Title")}>
         <input required maxLength="160" name="title" defaultValue={a?.title} />
       </Field>
-      <Field label="Announcement">
+      <Field label={tr("Announcement")}>
         <textarea
           required
           name="body"
@@ -193,10 +200,10 @@ function Announcement({ a, refresh }) {
           defaultValue={a?.body}
         />
       </Field>
-      <Field label="Visibility">
+      <Field label={tr("Visibility")}>
         <select name="published" defaultValue={String(a?.published ?? false)}>
-          <option value="false">Draft</option>
-          <option value="true">Publish to school</option>
+          <option value="false">{tr("Draft")}</option>
+          <option value="true">{tr("Publish to school")}</option>
         </select>
       </Field>
     </Form>
@@ -206,16 +213,18 @@ export function Content({ model, refresh }) {
   return (
     <>
       <section>
-        <h2>Suggestion review</h2>
-        {!model.pending.length && <Empty>No ideas awaiting review.</Empty>}
+        <h2>{tr("Suggestion review")}</h2>
+        {!model.pending.length && (
+          <Empty>{tr("No ideas awaiting review.")}</Empty>
+        )}
         {model.pending.map((s) => (
           <Form
             key={s.id}
-            label="Confirm decision"
+            label={tr("Confirm decision")}
             onSave={(d) => run("moderate", { ...d, id: s.id }, refresh)}
           >
             <p>{s.body}</p>
-            <Field label="School-facing text">
+            <Field label={tr("School-facing text")}>
               <textarea
                 name="body"
                 defaultValue={s.body}
@@ -223,49 +232,49 @@ export function Content({ model, refresh }) {
                 maxLength="4000"
               />
             </Field>
-            <Field label="Decision">
+            <Field label={tr("Decision")}>
               <select name="state">
-                <option value="approved">Publish approved idea</option>
-                <option value="declined">Decline privately</option>
+                <option value="approved">{tr("Publish approved idea")}</option>
+                <option value="declined">{tr("Decline privately")}</option>
               </select>
             </Field>
           </Form>
         ))}
       </section>
       <section>
-        <h2>Manage polls</h2>
+        <h2>{tr("Manage polls")}</h2>
         <details>
-          <summary>Create poll</summary>
+          <summary>{tr("Create poll")}</summary>
           <PollEditor refresh={refresh} />
         </details>
         {model.polls.map((p) => (
           <details key={p.id}>
             <summary>
-              {p.question} · {p.state}
+              {p.question} · {tr(p.state)}
             </summary>
             {p.state === "draft" ? (
               <PollEditor p={p} refresh={refresh} />
             ) : p.state === "open" ? (
               <Form
-                label="Close voting"
+                label={tr("Close voting")}
                 onSave={() => run("close", { id: p.id }, refresh)}
               />
             ) : (
-              <p>Voting closed.</p>
+              <p>{tr("Voting closed.")}</p>
             )}
           </details>
         ))}
       </section>
       <section>
-        <h2>Announcements</h2>
+        <h2>{tr("Announcements")}</h2>
         <details>
-          <summary>Create announcement</summary>
+          <summary>{tr("Create announcement")}</summary>
           <Announcement refresh={refresh} />
         </details>
         {model.news.map((a) => (
           <details key={a.id}>
             <summary>
-              {a.title} · {a.published ? "Published" : "Draft"}
+              {a.title} · {a.published ? tr("Published") : tr("Draft")}
             </summary>
             <Announcement a={a} refresh={refresh} />
           </details>
@@ -277,8 +286,8 @@ export function Content({ model, refresh }) {
 export function Statistics({ model }) {
   return (
     <section>
-      <h2>Reports by month</h2>
-      <p>Completed months with at least five reports are shown.</p>
+      <h2>{tr("Reports by month")}</h2>
+      <p>{tr("Completed months with at least five reports are shown.")}</p>
       {model.stats.length ? (
         <>
           <ResponsiveContainer width="100%" height={240}>
@@ -291,12 +300,12 @@ export function Statistics({ model }) {
           </ResponsiveContainer>
           {model.stats.map((s) => (
             <p key={s.month}>
-              {s.month} · {s.count} reports
+              {s.month} · {s.count} {tr("reports")}{" "}
             </p>
           ))}
         </>
       ) : (
-        <Empty>No months meet the publication threshold yet.</Empty>
+        <Empty>{tr("No months meet the publication threshold yet.")}</Empty>
       )}
     </section>
   );
@@ -305,17 +314,17 @@ export function Access({ model, refresh }) {
   return (
     <>
       <section>
-        <h2>Reviewer access</h2>
+        <h2>{tr("Reviewer access")}</h2>
         {model.staff.map((p) => (
           <div className="row" key={p.id}>
             <span>
               {p.name}
               <small>
-                {p.reviewer ? "Authorized reviewer" : "Staff member"}
+                {p.reviewer ? tr("Authorized reviewer") : tr("Staff member")}
               </small>
             </span>
             <Form
-              label={p.reviewer ? "Revoke" : "Grant access"}
+              label={p.reviewer ? tr("Revoke") : tr("Grant access")}
               onSave={() =>
                 run("reviewer", { id: p.id, enabled: !p.reviewer }, refresh)
               }
@@ -324,22 +333,25 @@ export function Access({ model, refresh }) {
         ))}
       </section>
       <section>
-        <h2>Case routing</h2>
+        <h2>{tr("Case routing")}</h2>
         <p>
-          Students select their reviewer. Staff can request a transfer for the
-          student to confirm.
+          {" "}
+          {tr(
+            "Students select their reviewer. Staff can request a transfer for the student to confirm.",
+          )}{" "}
         </p>
         {model.routing.map((r) => (
           <details key={r.id}>
             <summary>{r.ref}</summary>
             <Form
-              label="Propose transfer"
+              label={tr("Propose transfer")}
               onSave={(d) => run("route", { ...d, id: r.id }, refresh)}
             >
-              <Field label="Proposed reviewer">
+              <Field label={tr("Proposed reviewer")}>
                 <select name="recipient" required defaultValue="">
                   <option disabled value="">
-                    Select reviewer
+                    {" "}
+                    {tr("Select reviewer")}{" "}
                   </option>
                   {model.recipients
                     .filter((p) => p.id !== r.reviewer)
@@ -355,13 +367,13 @@ export function Access({ model, refresh }) {
         ))}
       </section>
       <section>
-        <h2>Access and publication history</h2>
+        <h2>{tr("Access and publication history")}</h2>
         {model.audit.map((a, i) => (
           <p key={i}>
             {date(a.created)} · {a.actor} · {a.action}
           </p>
         ))}
-        {!model.audit.length && <Empty>No changes recorded.</Empty>}
+        {!model.audit.length && <Empty>{tr("No changes recorded.")}</Empty>}
       </section>
     </>
   );

@@ -511,3 +511,93 @@ summary {
     transition: none !important;
   }
 }
+.appearance {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.appearance select {
+  width: auto;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.85rem;
+  border-radius: 9px;
+  background: #202630;
+  border-color: #414955;
+}
+.gate header .brand {
+  order: -1;
+}
+.top .appearance {
+  order: 3;
+}
+.brand span,
+.primary,
+button {
+  background: var(--red);
+}
+.iconbox,
+.sidebar nav a.active {
+  background: color-mix(in srgb, var(--red) 14%, #161a20);
+  color: var(--red);
+}
+.hero {
+  background: linear-gradient(115deg, #202630, #191c22);
+  border-left: 3px solid var(--red);
+}
+.hero h1 {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+}
+.loginCard {
+  border-top: 3px solid var(--red);
+}
+.gate,
+.canvas {
+  letter-spacing: -0.012em;
+}
+.sidebar {
+  background: #14181e;
+}
+.sidebar nav a.active {
+  box-shadow: inset 2px 0 var(--red);
+}
+section {
+  background: #1b2027;
+  border-color: #353c46;
+}
+.entry,
+.row {
+  border-color: #353c46;
+}
+.iconbox {
+  border: 1px solid color-mix(in srgb, var(--red) 35%, transparent);
+}
+button:hover,
+.primary:hover {
+  background: color-mix(in srgb, var(--red) 85%, white);
+}
+@media (max-width: 700px) {
+  .gate header .tag,
+  .top .tag {
+    display: none;
+  }
+  .appearance select {
+    max-width: 7.3rem;
+  }
+  .top {
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .gate header {
+    gap: 0.6rem;
+  }
+}
+.brief {
+  border: 1px solid color-mix(in srgb, var(--red) 35%, #292d34);
+  background: color-mix(in srgb, var(--red) 6%, #1a2028);
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  margin: 1rem 0;
+}
+.brief h3 {
+  color: var(--red);
+}

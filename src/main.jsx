@@ -1,3 +1,6 @@
+import { Appearance } from "./Appearance";
+import { Activity } from "./Activity";
+import { tr } from "./locale";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -34,33 +37,42 @@ function Login() {
   return (
     <main className="gate">
       <header>
+        <Appearance />
         <Brand />
         <span className="tag">
-          <LockKeyhole size={15} /> Private school workspace
+          <LockKeyhole size={15} /> {tr("Private school workspace")}{" "}
         </span>
       </header>
       <div className="loginGrid">
         <div className="intro">
           <div className="kicker">
-            <i /> School feedback & reporting
+            <i /> {tr("School feedback & reporting")}{" "}
           </div>
           <h1>
-            Your voice
-            <br />
-            belongs <strong>here.</strong>
+            {" "}
+            {tr("Your voice")} <br /> {tr("belongs")}{" "}
+            <strong>{tr("here.")}</strong>
           </h1>
-          <p>Raise a concern, share an idea, or take part in a school poll.</p>
+          <p>
+            {tr(
+              "Raise a concern, share an idea, or take part in a school poll.",
+            )}
+          </p>
           <Signal />
         </div>
         <section className="loginCard">
           <span className="iconbox">
             <LockKeyhole />
           </span>
-          <h2>VOX sign-in</h2>
-          <p>Students and staff can use a personal email address.</p>
+          <h2>{tr("VOX sign-in")}</h2>
+          <p>{tr("Students and staff can use a personal email address.")}</p>
           <Form
-            label={signup ? "Send verification link" : "Send sign-in link"}
-            success="If your account is eligible, a sign-in link will arrive in your inbox."
+            label={
+              signup ? tr("Send verification link") : tr("Send sign-in link")
+            }
+            success={tr(
+              "If your account is eligible, a sign-in link will arrive in your inbox.",
+            )}
             onSave={async ({ email }) => {
               if (!client)
                 throw Error(
@@ -79,24 +91,27 @@ function Login() {
                 );
             }}
           >
-            <Field label="Email address">
+            <Field label={tr("Email address")}>
               <div className="inputIcon">
                 <Mail />
                 <input
                   type="email"
                   name="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder={tr("you@example.com")}
                   required
                 />
               </div>
             </Field>
           </Form>
           <button type="button" onClick={() => setSignup(!signup)}>
-            {signup ? "Back to sign-in" : "Create an account"}
+            {signup ? tr("Back to sign-in") : tr("Create an account")}
           </button>
           <p className="hint">
-            Your sign-in link also restores access if you are signed out.
+            {" "}
+            {tr(
+              "Your sign-in link also restores access if you are signed out.",
+            )}{" "}
           </p>
         </section>
       </div>
@@ -105,15 +120,15 @@ function Login() {
   );
 }
 const items = [
-  ["home", "Overview", LayoutDashboard],
-  ["reports", "My reports", FolderLock],
-  ["ideas", "Suggestions", Lightbulb],
-  ["polls", "School polls", ChartNoAxesColumn],
-  ["news", "Announcements", Newspaper],
-  ["inbox", "Reviewer inbox", Inbox],
-  ["content", "School content", MessageSquare],
-  ["stats", "Statistics", ChartNoAxesColumn],
-  ["access", "Reviewer access", Users],
+  ["home", tr("Overview"), LayoutDashboard],
+  ["reports", tr("My reports"), FolderLock],
+  ["ideas", tr("Suggestions"), Lightbulb],
+  ["polls", tr("School polls"), ChartNoAxesColumn],
+  ["news", tr("Announcements"), Newspaper],
+  ["inbox", tr("Reviewer inbox"), Inbox],
+  ["content", tr("School content"), MessageSquare],
+  ["stats", tr("Statistics"), ChartNoAxesColumn],
+  ["access", tr("Reviewer access"), Users],
 ];
 function Workspace({ session, owner }) {
   const [model, M] = useState(null),
@@ -148,12 +163,16 @@ function Workspace({ session, owner }) {
       <main className="gate">
         <Brand />
         <section>
-          <h2>{error ? "Workspace unavailable" : "Opening your workspace…"}</h2>
+          <h2>
+            {error
+              ? tr("Workspace unavailable")
+              : tr("Opening your workspace…")}
+          </h2>
           {error && (
             <>
               <p role="alert">{error}</p>
-              <button onClick={refresh}>Retry</button>{" "}
-              <button onClick={logout}>Sign out</button>
+              <button onClick={refresh}>{tr("Retry")}</button>{" "}
+              <button onClick={logout}>{tr("Sign out")}</button>
             </>
           )}
         </section>
@@ -169,7 +188,7 @@ function Workspace({ session, owner }) {
           ? student
           : true,
   );
-  if (owner) nav.push(["owner", "Owner panel", Users]);
+  if (owner) nav.push(["owner", tr("Owner panel"), Users]);
   const page = path.split("/")[0];
   let allowed =
     nav.some(([k]) => k === page) ||
@@ -177,16 +196,16 @@ function Workspace({ session, owner }) {
     (page === "new" && student);
   const title =
     page === "new"
-      ? "Submit a report"
+      ? tr("Submit a report")
       : page === "case"
-        ? "Report details"
+        ? tr("Report details")
         : nav.find(([k]) => k === page)?.[1];
   const props = { model, refresh };
   return (
     <div className="shell">
       <aside className="sidebar">
         <Brand />
-        <div className="navlabel">Workspace</div>
+        <div className="navlabel">{tr("Workspace")}</div>
         <nav>
           {nav.map(([key, text, Icon]) => (
             <a
@@ -201,26 +220,28 @@ function Workspace({ session, owner }) {
         </nav>
         <div className="identity">
           <b>{model.name}</b>
-          <small>{student ? "Student" : "School staff"}</small>
+          <small>{student ? tr("Student") : tr("School staff")}</small>
           <button onClick={logout}>
-            <LogOut size={15} /> Sign out
+            <LogOut size={15} /> {tr("Sign out")}{" "}
           </button>
         </div>
       </aside>
       <main className="desk">
         <header className="top">
+          <Appearance />
           <span>
-            Workspace <span className="slash">/</span> {title || "Page"}
+            {" "}
+            {tr("Workspace")} <span className="slash">/</span> {title || "Page"}
           </span>
           <span className="tag">
-            <LockKeyhole size={14} /> Private workspace
+            <LockKeyhole size={14} /> {tr("Private workspace")}{" "}
           </span>
         </header>
         <div className="canvas" key={path}>
           {!allowed ? (
             <section>
-              <h1>Page unavailable</h1>
-              <a href="#home">Return to overview</a>
+              <h1>{tr("Page unavailable")}</h1>
+              <a href="#home">{tr("Return to overview")}</a>
             </section>
           ) : page === "home" ? (
             <>
@@ -228,17 +249,22 @@ function Workspace({ session, owner }) {
                 <div>
                   <div className="kicker">
                     <i />
-                    {student ? "Student" : "Staff"} workspace
+                    {student ? tr("Student") : tr("Staff")}{" "}
+                    {tr("workspace")}{" "}
                   </div>
-                  <h1>Welcome, {model.name.split(" ")[0]}.</h1>
+                  <h1>
+                    {tr("Welcome,")} {model.name.split(" ")[0]}.
+                  </h1>
                   <p>
                     {student
-                      ? "Your reports, ideas, and school updates in one place."
-                      : "Review your school workspace and recent activity."}
+                      ? tr(
+                          "Your reports, ideas, and school updates in one place.",
+                        )
+                      : tr("Review your school workspace and recent activity.")}
                   </p>
                   {student && (
                     <a className="primary" href="#new">
-                      <Plus size={18} /> Submit a report
+                      <Plus size={18} /> {tr("Submit a report")}{" "}
                     </a>
                   )}
                 </div>
@@ -247,20 +273,20 @@ function Workspace({ session, owner }) {
               <div className="panels">
                 <section>
                   <h2>
-                    <FolderLock /> Recent reports
+                    <FolderLock /> {tr("Recent reports")}{" "}
                   </h2>
                   <ReportList rows={model.reports.slice(0, 3)} />
                 </section>
                 <section>
                   <h2>
-                    <ChartNoAxesColumn /> Active polls
+                    <ChartNoAxesColumn /> {tr("Active polls")}{" "}
                   </h2>
                   <Polls {...props} compact />
                 </section>
               </div>
               <section>
                 <h2>
-                  <Newspaper /> School announcements
+                  <Newspaper /> {tr("School announcements")}{" "}
                 </h2>
                 <News items={model.news} />
               </section>
@@ -290,7 +316,10 @@ function Workspace({ session, owner }) {
               ) : page === "stats" ? (
                 <Statistics {...props} />
               ) : page === "owner" ? (
-                <OwnerPanel />
+                <>
+                  <Activity />
+                  <OwnerPanel />
+                </>
               ) : page === "content" ? (
                 <Content {...props} />
               ) : (
@@ -316,7 +345,7 @@ function App() {
   return session === undefined ? (
     <main className="gate">
       <Brand />
-      <p role="status">Checking session…</p>
+      <p role="status">{tr("Checking session…")}</p>
     </main>
   ) : session ? (
     <Membership key={session.user.id}>
