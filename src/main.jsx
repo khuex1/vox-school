@@ -26,9 +26,11 @@ import {
   News,
   Statistics,
 } from "./features/Community";
+import { Membership, OwnerPanel } from "./features/Enrollment";
 import "./styles.css";
 
 function Login() {
+  const [signup, setSignup] = useState(false);
   return (
     <main className="gate">
       <header>
@@ -55,9 +57,9 @@ function Login() {
             <LockKeyhole />
           </span>
           <h2>VOX sign-in</h2>
-          <p>Use your invited email address. Personal email addresses are welcome.</p>
+          <p>Students and staff can use a personal email address.</p>
           <Form
-            label="Send sign-in link"
+            label={signup ? "Send verification link" : "Send sign-in link"}
             success="If your account is eligible, a sign-in link will arrive in your inbox."
             onSave={async ({ email }) => {
               if (!client)
@@ -67,13 +69,13 @@ function Login() {
               const { error } = await client.auth.signInWithOtp({
                 email,
                 options: {
-                  shouldCreateUser: false,
+                  shouldCreateUser: signup,
                   emailRedirectTo: location.origin,
                 },
               });
               if (error)
                 throw Error(
-                  "Unable to send a link. If this is your first time, open your invitation email to activate your account.",
+                  "Unable to send a link. Check your email address and try again in a moment.",
                 );
             }}
           >
@@ -90,6 +92,9 @@ function Login() {
               </div>
             </Field>
           </Form>
+          <button type="button" onClick={() => setSignup(!signup)}>
+            {signup ? "Back to sign-in" : "Create an account"}
+          </button>
           <p className="hint">
             Your sign-in link also restores access if you are signed out.
           </p>
@@ -110,7 +115,7 @@ const items = [
   ["stats", "Statistics", ChartNoAxesColumn],
   ["access", "Reviewer access", Users],
 ];
-function Workspace({ session }) {
+function Workspace({ session, owner }) {
   const [model, M] = useState(null),
     [error, E] = useState(""),
     [path, P] = useState(location.hash.slice(1) || "home");
@@ -164,6 +169,7 @@ function Workspace({ session }) {
           ? student
           : true,
   );
+  if (owner) nav.push(["owner", "Owner panel", Users]);
   const page = path.split("/")[0];
   let allowed =
     nav.some(([k]) => k === page) ||
@@ -283,6 +289,8 @@ function Workspace({ session }) {
                 </section>
               ) : page === "stats" ? (
                 <Statistics {...props} />
+              ) : page === "owner" ? (
+                <OwnerPanel />
               ) : page === "content" ? (
                 <Content {...props} />
               ) : (
@@ -311,7 +319,9 @@ function App() {
       <p role="status">Checking session…</p>
     </main>
   ) : session ? (
-    <Workspace key={session.user.id} session={session} />
+    <Membership key={session.user.id}>
+      {(owner) => <Workspace session={session} owner={owner} />}
+    </Membership>
   ) : (
     <Login />
   );
