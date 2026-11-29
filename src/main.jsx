@@ -1,3 +1,4 @@
+import { StudentStart } from "./features/StudentStart";
 import { Appearance } from "./Appearance";
 import { Activity } from "./Activity";
 import { tr } from "./locale";
@@ -270,6 +271,7 @@ function Workspace({ session, owner }) {
                 </div>
                 <Signal />
               </div>
+              {student && <StudentStart polls={model.polls} />}
               <div className="panels">
                 <section>
                   <h2>

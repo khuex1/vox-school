@@ -1,5 +1,5 @@
-import {Appearance} from "../Appearance";
-import { tr } from "../locale";
+import { Appearance } from "../Appearance";
+import { lang, tr } from "../locale";
 import React, { useEffect, useState } from "react";
 import { client, rpc } from "../api";
 import { Brand, Field, Form, Empty } from "../ui";
@@ -7,6 +7,7 @@ import { Brand, Field, Form, Empty } from "../ui";
 const enrollment = (action, data = {}) => rpc("enrollment", { action, data });
 
 export function Membership({ children }) {
+  const [kind, setKind] = useState("student");
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
   async function refresh() {
@@ -25,7 +26,10 @@ export function Membership({ children }) {
   if (state?.active) return children(state.owner);
   return (
     <main className="gate">
-      <header><Brand /><Appearance /></header>
+      <header>
+        <Brand />
+        <Appearance />
+      </header>
       <section>
         <h2>{tr("Request VOX access")}</h2>
         {error ? (
@@ -40,17 +44,32 @@ export function Membership({ children }) {
           </p>
         ) : (
           <Form
-            label={tr("Request access")}
+            label={
+              kind === "student"
+                ? lang === "uz"
+                  ? "O‘quvchi sifatida kirish"
+                  : "Enter as a student"
+                : tr("Request access")
+            }
             onSave={async (data) => {
               await enrollment("request", data);
               await refresh();
             }}
           >
+            <p>
+              {lang === "uz"
+                ? "O‘quvchilar darhol kiradi. Xodimlarga loyiha egasi ruxsat beradi."
+                : "Students enter immediately. Teacher and staff requests go to the project owner."}
+            </p>
             <Field label={tr("Your name")}>
               <input name="name" maxLength={160} required />
             </Field>
             <Field label={tr("I am a")}>
-              <select name="requested">
+              <select
+                name="requested"
+                value={kind}
+                onChange={(e) => setKind(e.target.value)}
+              >
                 <option value="student">{tr("Student")}</option>
                 <option value="staff">{tr("Teacher or school staff")}</option>
               </select>

@@ -213,4 +213,30 @@ test("VOX pilot permissions and workflows", async (t) => {
     await as(applicant);
     assert.equal((await call("workspace")).reviewer, true);
   });
+  await t.test(
+    "verified student entry is automatic and revocation survives retry",
+    async () => {
+      await db.exec("reset role");
+      const id = randomUUID();
+      await db.query(
+        "insert into auth.users(id,email_confirmed_at) values($1,now())",
+        [id],
+      );
+      await as(id);
+      await call("enrollment", "request", {
+        name: "New student",
+        requested: "student",
+        role: "administrator",
+      });
+      assert.equal((await call("workspace")).kind, "student");
+      assert.equal((await call("workspace")).admin, false);
+      await as(admin);
+      await call("enrollment", "decide", { id, role: "declined" });
+      await as(id);
+      await assert.rejects(
+        call("enrollment", "request", { name: "Again", requested: "student" }),
+      );
+      await assert.rejects(call("workspace"));
+    },
+  );
 });
