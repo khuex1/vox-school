@@ -8,7 +8,7 @@ test("VOX pilot permissions and workflows", async (t) => {
   const db = new PGlite();
   t.after(() => db.close());
   await db.exec(
-    "create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid',true),'')::uuid $$; grant usage on schema auth to authenticated;",
+    "create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz); create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid',true),'')::uuid $$; grant usage on schema auth to authenticated;",
   );
   for (const file of readdirSync("supabase/migrations").sort())
     await db.exec(readFileSync("supabase/migrations/" + file, "utf8"));
@@ -177,4 +177,40 @@ test("VOX pilot permissions and workflows", async (t) => {
       await assert.rejects(community("vote", { id: poll, option: opts[0].id }));
     },
   );
+  await t.test("only the owner can approve verified enrollment", async () => {
+    const applicant = randomUUID();
+    await db.exec("reset role");
+    await db.query("insert into auth.users(id) values ($1)", [applicant]);
+    await db.query(
+      "update auth.users set email_confirmed_at=now() where id=$1",
+      [admin],
+    );
+    await db.query("insert into school.project_owner(person) values ($1)", [
+      admin,
+    ]);
+    await as(applicant);
+    await assert.rejects(
+      call("enrollment", "request", { name: "Applicant", requested: "staff" }),
+    );
+    await db.exec("reset role");
+    await db.query(
+      "update auth.users set email_confirmed_at=now() where id=$1",
+      [applicant],
+    );
+    await as(applicant);
+    await call("enrollment", "request", {
+      name: "Applicant",
+      requested: "staff",
+    });
+    await assert.rejects(call("workspace"));
+    await assert.rejects(call("enrollment", "list", {}));
+    await assert.rejects(
+      call("enrollment", "decide", { id: applicant, role: "administrator" }),
+    );
+    await as(admin);
+    assert.equal((await call("enrollment", "status", {})).owner, true);
+    await call("enrollment", "decide", { id: applicant, role: "reviewer" });
+    await as(applicant);
+    assert.equal((await call("workspace")).reviewer, true);
+  });
 });
