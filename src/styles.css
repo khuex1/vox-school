@@ -607,23 +607,127 @@ button:hover,
 }
 
 /* Keep consecutive actions distinct across sign-in, membership and recovery. */
-form + button, button + button, p + button, form + form {
+form + button,
+button + button,
+p + button,
+form + form {
   margin-block-start: 0.9rem;
 }
-.loginCard > button, .gate section > button {
+.loginCard > button,
+.gate section > button {
   background: transparent;
   color: var(--red);
   border: 1px solid var(--line);
 }
-.loginCard > button:hover, .gate section > button:hover {
+.loginCard > button:hover,
+.gate section > button:hover {
   background: color-mix(in srgb, var(--red) 10%, transparent);
 }
-details[open] > summary { margin-block-end: 0.85rem; }
-.choice + .choice { margin-block-start: 0.65rem; }
-.choice + button, details > form > button:first-child { margin-block-start: 0.6rem; }
-.row { flex-wrap: wrap; column-gap: 1rem; row-gap: 0.75rem; }
+details[open] > summary {
+  margin-block-end: 0.85rem;
+}
+.choice + .choice {
+  margin-block-start: 0.65rem;
+}
+.choice + button,
+details > form > button:first-child {
+  margin-block-start: 0.6rem;
+}
+.row {
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  row-gap: 0.75rem;
+}
 @media (pointer: coarse) {
-  button, .primary, .sidebar nav a, .appearance select { min-height: 2.75rem; }
+  button,
+  .primary,
+  .sidebar nav a,
+  .appearance select {
+    min-height: 2.75rem;
+  }
 }
 
-.student-links,.practice-actions{display:flex;gap:.85rem;flex-wrap:wrap;margin:1rem 0}.student-links a{display:inline-flex;align-items:center;gap:.6rem;padding:.7rem .9rem;border:1px solid var(--line);border-radius:8px}.student-links svg{width:18px;color:var(--red)}.practice-actions button+button{margin:0}
+.student-links,
+.practice-actions {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.student-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.student-links svg {
+  width: 18px;
+  color: var(--red);
+}
+.practice-actions button + button {
+  margin: 0;
+}
+.publicGate {
+  background-image: radial-gradient(
+    ellipse at 12% 50%,
+    color-mix(in srgb, var(--red) 7%, transparent),
+    transparent 55%
+  );
+}
+.publicFeatures,
+.authLinks {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.publicFeatures span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.publicFeatures svg {
+  color: var(--red);
+}
+.authLinks,
+.accountLink {
+  margin-top: 1rem;
+}
+.authLinks button,
+.accountLink {
+  background: transparent;
+  color: var(--red);
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+}
+.authLinks button + button {
+  margin: 0;
+}
+.passwordCard {
+  width: min(100%, 540px);
+  margin: 3rem auto;
+}
+.passwordCard svg {
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+.passwordCard .textlink {
+  display: inline-block;
+  margin-top: 1rem;
+}
+.accountLink {
+  display: block;
+}
+@media (max-width: 800px) {
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .accountLink {
+    margin: 0;
+  }
+}

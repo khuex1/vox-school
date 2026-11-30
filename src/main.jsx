@@ -1,3 +1,5 @@
+import { Login, PasswordSettings } from "./features/Account";
+import { lang } from "./locale";
 import { StudentStart } from "./features/StudentStart";
 import { Appearance } from "./Appearance";
 import { Activity } from "./Activity";
@@ -33,93 +35,6 @@ import {
 import { Membership, OwnerPanel } from "./features/Enrollment";
 import "./styles.css";
 
-function Login() {
-  const [signup, setSignup] = useState(false);
-  return (
-    <main className="gate">
-      <header>
-        <Appearance />
-        <Brand />
-        <span className="tag">
-          <LockKeyhole size={15} /> {tr("Private school workspace")}{" "}
-        </span>
-      </header>
-      <div className="loginGrid">
-        <div className="intro">
-          <div className="kicker">
-            <i /> {tr("School feedback & reporting")}{" "}
-          </div>
-          <h1>
-            {" "}
-            {tr("Your voice")} <br /> {tr("belongs")}{" "}
-            <strong>{tr("here.")}</strong>
-          </h1>
-          <p>
-            {tr(
-              "Raise a concern, share an idea, or take part in a school poll.",
-            )}
-          </p>
-          <Signal />
-        </div>
-        <section className="loginCard">
-          <span className="iconbox">
-            <LockKeyhole />
-          </span>
-          <h2>{tr("VOX sign-in")}</h2>
-          <p>{tr("Students and staff can use a personal email address.")}</p>
-          <Form
-            label={
-              signup ? tr("Send verification link") : tr("Send sign-in link")
-            }
-            success={tr(
-              "If your account is eligible, a sign-in link will arrive in your inbox.",
-            )}
-            onSave={async ({ email }) => {
-              if (!client)
-                throw Error(
-                  "School authentication is not configured. Contact your school administrator.",
-                );
-              const { error } = await client.auth.signInWithOtp({
-                email,
-                options: {
-                  shouldCreateUser: signup,
-                  emailRedirectTo: location.origin,
-                },
-              });
-              if (error)
-                throw Error(
-                  "Unable to send a link. Check your email address and try again in a moment.",
-                );
-            }}
-          >
-            <Field label={tr("Email address")}>
-              <div className="inputIcon">
-                <Mail />
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  placeholder={tr("you@example.com")}
-                  required
-                />
-              </div>
-            </Field>
-          </Form>
-          <button type="button" onClick={() => setSignup(!signup)}>
-            {signup ? tr("Back to sign-in") : tr("Create an account")}
-          </button>
-          <p className="hint">
-            {" "}
-            {tr(
-              "Your sign-in link also restores access if you are signed out.",
-            )}{" "}
-          </p>
-        </section>
-      </div>
-      <Notice />
-    </main>
-  );
-}
 const items = [
   ["home", tr("Overview"), LayoutDashboard],
   ["reports", tr("My reports"), FolderLock],
@@ -222,6 +137,9 @@ function Workspace({ session, owner }) {
         <div className="identity">
           <b>{model.name}</b>
           <small>{student ? tr("Student") : tr("School staff")}</small>
+          <a className="accountLink" href="/?account=password">
+            {lang === "uz" ? "Parol sozlamalari" : "Password settings"}
+          </a>
           <button onClick={logout}>
             <LogOut size={15} /> {tr("Sign out")}{" "}
           </button>
@@ -235,7 +153,8 @@ function Workspace({ session, owner }) {
             {tr("Workspace")} <span className="slash">/</span> {title || "Page"}
           </span>
           <span className="tag">
-            <LockKeyhole size={14} /> {tr("Private workspace")}{" "}
+            <LockKeyhole size={14} />{" "}
+            {lang === "uz" ? "VOX hamjamiyati" : "VOX community"}{" "}
           </span>
         </header>
         <div className="canvas" key={path}>
@@ -335,13 +254,19 @@ function Workspace({ session, owner }) {
   );
 }
 function App() {
+  const [passwordSetup, setPasswordSetup] = useState(
+    new URLSearchParams(location.search).get("account") === "password",
+  );
   const [session, S] = useState(undefined);
   useEffect(() => {
     if (!client) {
       S(null);
       return;
     }
-    const { data } = client.auth.onAuthStateChange((_event, s) => S(s));
+    const { data } = client.auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY") setPasswordSetup(true);
+      S(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   return session === undefined ? (
@@ -349,6 +274,8 @@ function App() {
       <Brand />
       <p role="status">{tr("Checking session…")}</p>
     </main>
+  ) : session && passwordSetup ? (
+    <PasswordSettings />
   ) : session ? (
     <Membership key={session.user.id}>
       {(owner) => <Workspace session={session} owner={owner} />}
